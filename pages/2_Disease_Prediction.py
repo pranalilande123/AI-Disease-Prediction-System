@@ -30,83 +30,86 @@ with col2:
 
 if st.button("🔍 Predict"):
 
-    input_data = pd.DataFrame([[
-        pregnancies,
-        glucose,
-        blood_pressure,
-        skin_thickness,
-        insulin,
-        bmi,
-        dpf,
-        age
-    ]], columns=[
-        "Pregnancies",
-        "Glucose",
-        "BloodPressure",
-        "SkinThickness",
-        "Insulin",
-        "BMI",
-        "DiabetesPedigreeFunction",
-        "Age"
-    ])
+    try:
+        input_data = pd.DataFrame([[
+            pregnancies,
+            glucose,
+            blood_pressure,
+            skin_thickness,
+            insulin,
+            bmi,
+            dpf,
+            age
+        ]], columns=[
+            "Pregnancies",
+            "Glucose",
+            "BloodPressure",
+            "SkinThickness",
+            "Insulin",
+            "BMI",
+            "DiabetesPedigreeFunction",
+            "Age"
+        ])
 
-    input_scaled = scaler.transform(input_data)
+        input_scaled = scaler.transform(input_data)
 
-    prediction = model.predict(input_scaled)[0]
-    probability = model.predict_proba(input_scaled)[0]
+        prediction = model.predict(input_scaled)[0]
+        probability = model.predict_proba(input_scaled)[0]
 
-    prediction_text = "Diabetes" if prediction == 1 else "No Diabetes"
+        prediction_text = "Diabetes" if prediction == 1 else "No Diabetes"
 
-    save_prediction(
-        patient_name,
-        age,
-        glucose,
-        bmi,
-        prediction_text,
-        round(probability[1] * 100, 2),
-        datetime.now().strftime("%d-%m-%Y %H:%M")
-    )
+        st.success("✅ Prediction Completed")
 
-    pdf_file = generate_pdf(
-        patient_name,
-        age,
-        prediction_text,
-        probability[1] * 100
-    )
-
-    with open(pdf_file, "rb") as file:
-        st.download_button(
-            "📄 Download PDF Report",
-            file,
-            file_name=pdf_file,
-            mime="application/pdf"
+        save_prediction(
+            patient_name,
+            age,
+            glucose,
+            bmi,
+            prediction_text,
+            round(probability[1] * 100, 2),
+            datetime.now().strftime("%d-%m-%Y %H:%M")
         )
 
-    st.divider()
+        pdf_file = generate_pdf(
+            patient_name,
+            age,
+            prediction_text,
+            probability[1] * 100
+        )
 
-    st.subheader("Prediction Result")
+        with open(pdf_file, "rb") as file:
+            st.download_button(
+                "📄 Download PDF Report",
+                file,
+                file_name=pdf_file,
+                mime="application/pdf"
+            )
 
-    if prediction == 1:
-        st.error("⚠️ High Risk of Diabetes")
-    else:
-        st.success("✅ No Diabetes Detected")
+        st.divider()
 
-    st.metric(
-        "Diabetes Probability",
-        f"{probability[1]*100:.2f}%"
-    )
+        st.subheader("Prediction Result")
 
-    st.metric(
-        "No Diabetes Probability",
-        f"{probability[0]*100:.2f}%"
-    )
+        if prediction == 1:
+            st.error("⚠️ High Risk of Diabetes")
+        else:
+            st.success("✅ No Diabetes Detected")
 
-    st.divider()
+        st.metric(
+            "Diabetes Probability",
+            f"{probability[1]*100:.2f}%"
+        )
 
-    st.subheader("Health Recommendation")
+        st.metric(
+            "No Diabetes Probability",
+            f"{probability[0]*100:.2f}%"
+        )
 
-    if prediction == 1:
-        st.warning("""
+        st.divider()
+
+        st.subheader("Health Recommendation")
+
+        if prediction == 1:
+            st.warning("""
 • Consult a doctor.
 
 • Maintain a healthy diet.
@@ -117,8 +120,8 @@ if st.button("🔍 Predict"):
 
 • Schedule medical tests.
 """)
-    else:
-        st.success("""
+        else:
+            st.success("""
 • Continue a healthy lifestyle.
 
 • Exercise regularly.
@@ -127,3 +130,7 @@ if st.button("🔍 Predict"):
 
 • Get regular health checkups.
 """)
+
+    except Exception as e:
+        st.error("❌ Error Occurred")
+        st.exception(e)

@@ -32,5 +32,6 @@ Use the **sidebar** to navigate through different pages.
 - 🩺 Disease Prediction
 - 📊 Analytics Dashboard
 - 📈 Model Performance
+- 📜 Prediction History
 - 👨‍💻 About Project
 """)
